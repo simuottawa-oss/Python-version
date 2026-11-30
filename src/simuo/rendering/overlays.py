@@ -12,6 +12,32 @@ from simuo.rendering.manipulation import MoveGizmo, RotateDrag, RotateGizmo
 def polygon(points):
     return QPolygonF([QPointF(float(point[0]), float(point[1])) for point in points])
 
+TRIAD_AXES = (
+    ("X", (1, 0, 0), (0.85, 0.15, 0.15)),
+    ("Y", (0, 1, 0), (0.15, 0.80, 0.15)),
+    ("Z", (0, 0, 1), (0.15, 0.35, 0.90)),
+)
+
+
+def draw_orientation_triad(painter, camera, bounds):
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    center = bounds.center()
+    length = min(bounds.width(), bounds.height()) * 0.34
+
+    for name, axis, rgb in TRIAD_AXES:
+        x = axis[0] * camera.right.x + axis[1] * camera.right.y + axis[2] * camera.right.z
+        y = -(axis[0] * camera.up.x + axis[1] * camera.up.y + axis[2] * camera.up.z)
+        end = center + QPointF(length * x, length * y)
+        color = QColor.fromRgbF(*rgb)
+
+        painter.setPen(QPen(color, 3))
+        painter.drawLine(center, end)
+        painter.setBrush(color)
+        painter.drawEllipse(end, 3, 3)
+        painter.drawText(end + QPointF(5, -5), name)
+
+    painter.restore()
 
 class InteractionOverlay(QWidget):
     def __init__(self, viewport):
@@ -92,4 +118,10 @@ class InteractionOverlay(QWidget):
             painter.drawRoundedRect(QRectF(x, y, box.width(), box.height()), 4, 4)
             painter.setPen(QColor('#e1e8f1'))
             painter.drawText(QPointF(x+8, y+box.height()-7), text)
+
+        draw_orientation_triad(
+            painter,
+            self.viewport.camera,
+            QRectF(12, self.height() - 108, 96, 96),
+        )
         painter.end()
