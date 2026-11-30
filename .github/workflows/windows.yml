@@ -54,9 +54,19 @@ jobs:
       - name: Packaged executable physics check
         run: |
           $exe = Join-Path $PWD 'dist\SimuO.exe'
+          $env:SIMUO_PHYSICS_CHECK_LOG = Join-Path $env:RUNNER_TEMP 'simuo-physics-check.log'
           $process = Start-Process -FilePath $exe -ArgumentList '--check-physics' -WorkingDirectory $env:RUNNER_TEMP -PassThru
-          if (-not $process.WaitForExit(60000)) {
-            $process.Kill()
+          $exited = $process.WaitForExit(60000)
+          if (-not $exited) {
+            $process.Kill($true)
+            $process.WaitForExit()
+          }
+          if (Test-Path -LiteralPath $env:SIMUO_PHYSICS_CHECK_LOG) {
+            Get-Content -LiteralPath $env:SIMUO_PHYSICS_CHECK_LOG
+          } else {
+            Write-Host 'The executable did not reach the Python physics check.'
+          }
+          if (-not $exited) {
             throw 'Packaged physics check timed out'
           }
           if ($process.ExitCode -ne 0) { throw "Packaged physics check failed: $($process.ExitCode)" }

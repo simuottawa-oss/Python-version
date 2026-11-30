@@ -160,6 +160,7 @@ def check_physics():
         world.step()
         velocity = world.scene.objects[0].velocity[1]
         if abs(velocity - world.gravity * world.dt) <= 1e-6:
+            print("Physics check passed")
             return 0
         print(f"Physics check failed: unexpected vertical velocity {velocity}", file=sys.stderr)
         return 1
