@@ -84,6 +84,7 @@ class SimuOMainWindow(QMainWindow):
         self.setCentralWidget(self.viewport)
         self.createToolbar()
         self.createTemporaryPartsPanel()
+        self.create_debug_panel()
         self.viewport.object_picked.connect(self.onViewportPicked)
         self.viewport.box_selection_requested.connect(self.editor_state.select_many)
         self.viewport.transform_started.connect(self.editor_state.begin_transform)
@@ -98,8 +99,7 @@ class SimuOMainWindow(QMainWindow):
         self.viewport.escape_requested.connect(self.onViewportEscape)
         self.editor_state.frame_requested.connect(self.viewport.frameObject)
         self.editor_state.origin_pick_changed.connect(self.viewport.set_origin_pick)
-        self.viewport.origin_picked.connect(self.editor_state.set_mover_origin)
-        self.viewport.origin_pick_cancelled.connect(self.editor_state.cancel_pick_origin)
+        self.viewport.origin_pick_finished.connect(self.editor_state.finish_pick_origin)
 
         self.panel_manager = PanelManager(self, self.viewMenu)
         for spec in editor_panel_specs(self.editor_state):
@@ -218,6 +218,25 @@ class SimuOMainWindow(QMainWindow):
         self.addDockWidget(Qt.RightDockWidgetArea, self.temporaryPartsDock)
         self.windowMenu.addAction(self.temporaryPartsDock.toggleViewAction())
         self.temporaryPartsDock.hide()
+
+    def create_debug_panel(self):
+        """Create a dock showing debug information.
+
+        Returns:
+            None. Adds its visibility action to the Window menu.
+        """
+        self.debugDock = QDockWidget("Debug", self)
+        self.debugDock.setObjectName("debugDock")
+        panel = QWidget(self)
+        layout = QVBoxLayout(panel)
+        self.debugLabel = QLabel(panel)
+        self.debugLabel.setWordWrap(True)
+        self.debugLabel.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        layout.addWidget(self.debugLabel)
+        self.debugDock.setWidget(panel)
+        self.addDockWidget(Qt.RightDockWidgetArea, self.debugDock)
+        self.windowMenu.addAction(self.debugDock.toggleViewAction())
+        self.debugDock.hide()
 
     def active_temporary_parts(self):
         paths = {Path(obj.meshPath).resolve() for obj in self.scene.objects if obj.meshPath}

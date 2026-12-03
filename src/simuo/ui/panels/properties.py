@@ -311,16 +311,16 @@ class PropertiesPanel(QWidget):
         origin_layout.addWidget(self.origin_hint)
         origin_buttons = QHBoxLayout()
         self.origin_pick_button = QPushButton("Set Origin…")
-        self.origin_pick_button.setAccessibleName("Set move gizmo origin")
+        self.origin_pick_button.setAccessibleName("Set move tool origin")
         self.origin_pick_button.setToolTip(
             "Click a corner of the object's bounding box in the viewport "
-            "to anchor the move gizmo there"
+            "to anchor the move tool there"
         )
         self.origin_pick_button.clicked.connect(self._toggle_origin_pick)
         origin_buttons.addWidget(self.origin_pick_button)
         self.origin_reset_button = QPushButton("Reset")
-        self.origin_reset_button.setAccessibleName("Reset move gizmo origin to center")
-        self.origin_reset_button.setToolTip("Anchor the move gizmo back at the bounding-box center")
+        self.origin_reset_button.setAccessibleName("Reset move tool origin to center")
+        self.origin_reset_button.setToolTip("Anchor the move tool back at the bounding-box center")
         self.origin_reset_button.clicked.connect(
             lambda: self.state.set_mover_origin(self._displayed_id, None)
         )
@@ -389,16 +389,10 @@ class PropertiesPanel(QWidget):
         self.origin_pick_button.setText("Picking… (Esc cancels)" if picking else "Set Origin…")
         self.origin_pick_button.setEnabled(move_tool and (picking or self.state.origin_pick_id is None))
         self.origin_pick_button.setToolTip(
-            "Click a corner of the object's bounding box in the viewport to anchor the move gizmo there"
-            if move_tool else "Switch to the Move tool to set the move gizmo's origin"
+            "Click a corner of the object's bounding box in the viewport to anchor the move tool there"
+            if move_tool else "Switch to the Move tool to set the move tool's origin"
         )
         self.origin_reset_button.setEnabled(not picking and obj.origin_corner is not None)
-        if obj.origin_corner is None:
-            self.origin_hint.setText("Move gizmo anchored at the bounding-box center.")
-        else:
-            parts = [f"{axis} {'max' if sign > 0 else 'min'}"
-                     for axis, sign in zip("XYZ", obj.origin_corner)]
-            self.origin_hint.setText("Move gizmo anchored at corner: " + ", ".join(parts) + ".")
 
     def _show_physics(self, obj):
         self.physics_hint.setVisible(obj is None)
@@ -438,8 +432,9 @@ class PropertiesPanel(QWidget):
     def _show_object(self, obj):
         self._displayed_id = obj.identifier if obj is not None else None
         self._displayed_ids = self.state.selected_ids
-        self._show_physics(obj if len(self._displayed_ids) == 1 else None)
-        self._show_origin(obj if len(self._displayed_ids) == 1 else None)
+        single = obj if len(self._displayed_ids) == 1 else None
+        self._show_physics(single)
+        self._show_origin(single)
         selected = self.state.selected_objects
         multiple = len(selected) > 1
         self.stack.setCurrentIndex(1 if obj is not None else 0)

@@ -60,8 +60,7 @@ class OpenGLViewport(QOpenGLWidget):
     transform_previewed = Signal(object)
     transform_finished = Signal(bool)
     tools_visibility_requested = Signal()
-    origin_picked = Signal(str, object)
-    origin_pick_cancelled = Signal()
+    origin_pick_finished = Signal(str, object)  # Identifier, and signs (None if cancelled).
 
     CAMERA_KEYS = frozenset((Qt.Key_W, Qt.Key_A, Qt.Key_S, Qt.Key_D, Qt.Key_Space, Qt.Key_C, Qt.Key_Left, Qt.Key_Right))
     SHORTCUT_KEYS = frozenset((Qt.Key_Control, Qt.Key_Meta, Qt.Key_Alt, Qt.Key_AltGr))
@@ -1023,11 +1022,12 @@ class OpenGLViewport(QOpenGLWidget):
             return
         if event.key() == Qt.Key_Escape:
             if self._origin_pick_id is not None:
+                identifier = self._origin_pick_id
                 self._origin_pick_id = None
                 self.hovered_corner = None
                 self.unsetCursor()
                 self.interaction_overlay.update()
-                self.origin_pick_cancelled.emit()
+                self.origin_pick_finished.emit(identifier, None)
                 event.accept()
                 return
             if self.drag is not None or self._box_start is not None:
@@ -1089,10 +1089,7 @@ class OpenGLViewport(QOpenGLWidget):
                 self.hovered_corner = None
                 self.unsetCursor()
                 self.interaction_overlay.update()
-                if signs is not None:
-                    self.origin_picked.emit(identifier, signs)
-                else:
-                    self.origin_pick_cancelled.emit()
+                self.origin_pick_finished.emit(identifier, signs)
                 event.accept()
                 return
             gizmo = self.gizmo()

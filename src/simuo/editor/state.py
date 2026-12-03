@@ -424,6 +424,13 @@ class EditorState(QObject):
             self._origin_pick_id = None
             self.origin_pick_changed.emit(None)
 
+    def finish_pick_origin(self, identifier, signs):
+        """End an in-progress viewport pick: commit `signs`, or cancel if None."""
+        if signs is not None:
+            self.set_mover_origin(identifier, signs)
+        else:
+            self.cancel_pick_origin()
+
     def set_mover_origin(self, identifier, signs):
         obj = self.find_object(identifier)
         if obj is not None and obj.origin_corner != signs:

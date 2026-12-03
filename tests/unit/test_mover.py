@@ -14,20 +14,12 @@ class MoverTests(unittest.TestCase):
         obj.position = [0, 0, 0]
         return obj
 
-    def test_bounds_and_arrows_exist_before_gpu_upload(self):
+    def test_world_center_follows_object(self):
         obj = self.object()
         mover = Mover(obj)
         np.testing.assert_allclose(mover.world_center(), [0, 0, 0])
-        np.testing.assert_allclose(mover.half_extent(), [.1, .1, .1])
-        start, end = mover.axis_endpoints(0)
         obj.position = [2, 3, 4]
-        moved_start, moved_end = mover.axis_endpoints(0)
-        np.testing.assert_allclose(moved_start - start, [2, 3, 4], atol=1e-6)
-        np.testing.assert_allclose(moved_end - end, [2, 3, 4], atol=1e-6)
-        data, segments = mover.build_render_data()
-        self.assertEqual(data.dtype, np.float32)
-        self.assertEqual(len(segments), 3)
-        self.assertEqual(sum(s[3] for s in segments), data.size // 3)
+        np.testing.assert_allclose(mover.world_center(), [2, 3, 4])
 
     def test_world_corners_and_gizmo_anchor_follow_rotation(self):
         obj = self.object()

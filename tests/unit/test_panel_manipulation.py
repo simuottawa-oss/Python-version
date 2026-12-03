@@ -12,7 +12,7 @@ from simuo.physics.viewport.mover import Mover, object_center
 from simuo.rendering.camera import Camera
 from simuo.rendering.manipulation import (
     MoveDrag, MoveGizmo, Projection, RotateDrag, RotateGizmo, ScaleDrag, ScaleGizmo,
-    box_candidates, decompose_euler_xyz,
+    box_candidates, decompose_euler_xyz, ROTATE_RADIUS_PIXELS
 )
 from simuo.parts.part_assets import loadObjFlatShaded
 from simuo.rendering.picking import PickMesh, rotation_matrix
@@ -99,7 +99,7 @@ class Manipulation(unittest.TestCase):
         for handle in gizmo.handles:
             np.testing.assert_allclose(handle.center2d, center2d, atol=1e-6)
 
-    def test_rotate_gizmo_scales_with_box_size_not_camera_distance(self):
+    def test_rotate_gizmo_rings_stay_constant_screen_size(self):
         obj = self.objects[0]
         obj.position = [0, 0, 0]
         obj.rotation = [20, 35, 50]
@@ -113,27 +113,29 @@ class Manipulation(unittest.TestCase):
         obj.localMin, obj.localMax = np.array([-2., -2., -2.]), np.array([2., 2., 2.])
         bigger_box = ring_spans(self.projection)
         for key in at_default_distance:
-            self.assertGreater(bigger_box[key], at_default_distance[key])
+            # Radius is sized in screen pixels, not the object's own bounds.
+            self.assertAlmostEqual(bigger_box[key], at_default_distance[key])
 
         obj.localMin, obj.localMax = np.array([-1., -1., -1.]), np.array([1., 1., 1.])
         far_camera = Camera()
         far_camera.position = glm.vec3(0, 0, 30)
         farther_away = ring_spans(Projection(far_camera, 800, 600))
         for key in at_default_distance:
-            # Same box, farther camera: shrinks like normal perspective now,
-            # instead of the old trick that kept it a constant screen size.
-            self.assertLess(farther_away[key], at_default_distance[key])
+            # Same trick MoveGizmo uses for its arrows: constant screen size
+            # regardless of camera distance, instead of shrinking like
+            # normal perspective would.
+            self.assertAlmostEqual(farther_away[key], at_default_distance[key], places=3)
 
-    def test_rotate_gizmo_rings_share_the_smallest_axis_radius(self):
+    def test_rotate_gizmo_rings_share_a_pixel_sized_radius(self):
         obj = self.objects[0]
         obj.position = [0, 0, 0]
         obj.rotation = [20, 35, 50]
-        # A non-cubic box: each axis's own cross-section would circumscribe a
-        # different-sized ring if sized independently.
+        # A non-cubic box: with the old box-fitted sizing each axis would
+        # have circumscribed a different-sized ring. Radius now ignores box
+        # shape entirely, so all three rings should still match each other.
         obj.localMin, obj.localMax = np.array([-1., -3., -0.5]), np.array([1., 3., 0.5])
-        half_size = [(obj.localMax[axis] - obj.localMin[axis]) * 0.5 for axis in range(3)]
-        expected_radius = min(math.hypot(half_size[(i + 1) % 3], half_size[(i + 2) % 3]) for i in range(3)) * 1.15
         origin = object_center(obj)
+        expected_radius = self.projection.world_per_pixel(origin) * ROTATE_RADIUS_PIXELS
         columns = [glm.normalize(glm.vec3(rotation_matrix(obj.rotation)[i])) for i in range(3)]
 
         gizmo = RotateGizmo(obj, self.projection)

@@ -14,8 +14,7 @@ class ViewportStub(QWidget):
     frame_scene_requested = Signal()
     escape_requested = Signal()
     tools_visibility_requested = Signal()
-    origin_picked = Signal(str, object)
-    origin_pick_cancelled = Signal()
+    origin_pick_finished = Signal(str, object)
 
     def __init__(self, parent=None, scene=None):
         super().__init__(parent)

@@ -103,10 +103,10 @@ def create_viewport_tools(viewport, state, visibility_action):
     group = QActionGroup(toolbar)
     actions = {}
     descriptions = {
-        "select": "Click an object to select it, or drag a rectangle to select several.\nShift-drag adds to selection. Command/Ctrl toggles objects. Select through includes objects behind others.",
-        "move": "Select one object and drag a colored arrow along a scene axis.\nEscape or right-click cancels the drag.",
-        "rotate": "Select one object and drag a colored ring around its local axis.\nEscape or right-click cancels the drag.",
-        "scale": "Select one object and drag a colored dot along a scene axis to resize it on that axis.\nEscape or right-click cancels the drag.",
+        "select": "Click an object to select it, or drag a rectangle to select several.",
+        "move": "Select one object and drag a colored arrow along a scene axis.",
+        "rotate": "Select one object and drag a colored ring around its local axis.",
+        "scale": "Viewport scaling is unavailable. Use Scale in Properties.",
     }
     for tool, title in TOOL_TITLES.items():
         action = QAction(tool_icon(tool), title, group)
