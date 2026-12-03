@@ -8,7 +8,7 @@ from PySide6.QtGui import QAction, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QFormLayout, QLabel, QPushButton, QDoubleSpinBox, QLineEdit, QTableWidget,
     QTableWidgetItem, QFileDialog, QMessageBox, QInputDialog, QAbstractItemView, QHeaderView,
-    QDockWidget, QScrollArea, QListWidget, QListWidgetItem)
+    QDockWidget, QScrollArea, QListWidget, QListWidgetItem, QPlainTextEdit)
 
 from simuo.parts.part_document import new_document, open_document, save_document
 from simuo.parts.sketch_geometry import Sketch
@@ -700,6 +700,13 @@ class PartEditor(QMainWindow):
         self.addDockWidget(Qt.RightDockWidgetArea, self.propertiesDock)
         self._propertiesAutoHidden = False
         self.setCentralWidget(center)
+        # Add QPlainTextEdit to the PySide6.QtWidgets imports
+        self.debugOutput = QPlainTextEdit()
+        self.debugOutput.setReadOnly(True)
+        self.debugDock = QDockWidget("Debug", self)
+        self.debugDock.setObjectName("partEditorDebugDock")
+        self.debugDock.setWidget(self.debugOutput)
+        self.addDockWidget(Qt.BottomDockWidgetArea, self.debugDock)
         self.make_actions()
         self.refresh()
         if path:
@@ -792,6 +799,7 @@ class PartEditor(QMainWindow):
         self.origin_action.triggered.connect(self.canvas.center_origin)
         view_menu.addAction(self.origin_action)
         view_menu.addAction(self.propertiesDock.toggleViewAction())
+        view_menu.addAction(self.debugDock.toggleViewAction())
         help_menu = self.menuBar().addMenu("Help")
         controls = QAction("Controls and workflow", self)
         controls.setShortcut("F1")
