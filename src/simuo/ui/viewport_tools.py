@@ -112,7 +112,7 @@ def create_viewport_tools(viewport, state, visibility_action):
         action = QAction(tool_icon(tool), title, group)
         action.setCheckable(True)
         action.setToolTip(descriptions[tool])
-        action.setEnabled(tool in ("select", "move", "rotate"))
+        action.setEnabled(tool in ("select", "move", "rotate", "scale"))
         action.toggled.connect(lambda checked, tool=tool: state.set_tool(tool) if checked else None)
         toolbar.add_tool(action)
         actions[tool] = action
